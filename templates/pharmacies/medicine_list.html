@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Search Medicines{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2 class="fw-bold text-primary"><i class="fa-solid fa-pills me-2"></i>Search Medicines & Check Stock</h2>
+            <p class="text-muted">Search by medicine name, generic name, or filter by category across nearby pharmacies.</p>
+        </div>
+    </div>
+
+    <!-- Search Bar & Filters -->
+    <form method="get" class="row g-3 bg-white p-4 rounded shadow-sm mb-4">
+        <div class="col-md-6">
+            <input type="text" name="q" value="{{ query }}" class="form-control form-control-lg" placeholder="Search medicine, generic name, brand...">
+        </div>
+        <div class="col-md-4">
+            <select name="category" class="form-select form-select-lg">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"i" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary btn-lg w-100"><i class="fa-solid fa-magnifying-glass me-1"></i>Search</button>
+        </div>
+    </form>
+
+    <!-- Results Table -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Generic Name</th>
+                            <th>Category</th>
+                            <th>Pharmacy</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for med in medicines %}
+                        <tr>
+                            <td>
+                                <strong>{{ med.name }}</strong>
+                                <br><small class="text-muted">Brand: {{ med.brand }}</small>
+                            </td>
+                            <td>{{ med.generic_name }}</td>
+                            <td><span class="badge bg-secondary">{{ med.category.name|default:"General" }}</span></td>
+                            <td>
+                                <i class="fa-solid fa-hospital-user text-primary me-1"></i>{{ med.pharmacy.name }}
+                                <br><small class="text-muted">{{ med.pharmacy.address }}</small>
+                            </td>
+                            <td class="fw-bold text-success">₹{{ med.price }}</td>
+                            <td>
+                                {% if med.stock_quantity > 10 %}
+                                    <span class="badge bg-success">In Stock ({{ med.stock_quantity }})</span>
+                                {% elif med.stock_quantity > 0 %}
+                                    <span class="badge bg-warning text-dark">Low Stock ({{ med.stock_quantity }})</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Out of Stock</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'add_to_cart' med.id %}" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-cart-plus me-1"></i>Add to Cart</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="fa-solid fa-circle-exclamation fa-2x mb-2 d-block"></i> No medicines found matching your criteria.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Shopping Cart{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold text-primary mb-4"><i class="fa-solid fa-cart-shopping me-2"></i>Your Shopping Cart</h2>
+
+    {% if items %}
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-0">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Medicine</th>
+                                <th>Pharmacy</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.medicine.name }}</strong>
+                                    <br><small class="text-muted">{{ item.medicine.generic_name }}</small>
+                                </td>
+                                <td>{{ item.medicine.pharmacy.name }}</td>
+                                <td>₹{{ item.medicine.price }}</td>
+                                <td><span class="badge bg-primary fs-6">{{ item.quantity }}</span></td>
+                                <td class="fw-bold text-success">₹{% widthratio item.medicine.price 1 item.quantity %}</td>
+                                <td>
+                                    <a href="{% url 'remove_cart_item' item.id %}" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-3">Order Summary</h4>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2 fs-5">
+                        <span>Total Items:</span>
+                        <span>{{ items.count }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 fs-4 fw-bold text-success">
+                        <span>Grand Total:</span>
+                        <span>₹{{ total }}</span>
+                    </div>
+                    <a href="{% url 'checkout' %}" class="btn btn-success btn-lg w-100 mt-3"><i class="fa-solid fa-credit-card me-2"></i>Proceed to Checkout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5 bg-white rounded shadow-sm">
+        <i class="fa-solid fa-cart-flatbed fa-3x text-muted mb-3"></i>
+        <h4>Your cart is empty!</h4>
+        <p class="text-muted">Explore medicines and find stock at nearby pharmacies.</p>
+        <a href="{% url 'medicine_search' %}" class="btn btn-primary btn-lg mt-2"><i class="fa-solid fa-pills me-2"></i>Search Medicines</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

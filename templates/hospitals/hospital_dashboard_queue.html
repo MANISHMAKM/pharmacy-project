@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Hospital Queue Management{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold text-primary mb-4"><i class="fa-solid fa-users-rectangle me-2"></i>Medical Representative Queue - {{ hospital.name }}</h2>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Current Queue Tokens</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Token #</th>
+                        <th>Representative</th>
+                        <th>Agency / Phone</th>
+                        <th>Target Doctor</th>
+                        <th>Status</th>
+                        <th>Manage Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for q in queues %}
+                    <tr>
+                        <td><span class="badge bg-primary fs-6">#{{ q.queue_number }}</span></td>
+                        <td><strong>{{ q.representative.name }}</strong></td>
+                        <td>{{ q.representative.agency.name }} ({{ q.representative.phone_number }})</td>
+                        <td>Dr. {{ q.doctor.name }} ({{ q.doctor.specialization }})</td>
+                        <td>
+                            <span class="badge {% if q.status == 'WAITING' %}bg-warning text-dark{% elif q.status == 'IN_MEETING' %}bg-info{% elif q.status == 'COMPLETED' %}bg-success{% else %}bg-danger{% endif %}">
+                                {{ q.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'update_queue_status' q.id %}" class="d-flex gap-1">
+                                {% csrf_token %}
+                                <select name="status" class="form-select form-select-sm" style="width: auto;">
+                                    <option value="WAITING" {% if q.status == 'WAITING' %}selected{% endif %}>Waiting</option>
+                                    <option value="IN_MEETING" {% if q.status == 'IN_MEETING' %}selected{% endif %}>In Meeting</option>
+                                    <option value="COMPLETED" {% if q.status == 'COMPLETED' %}selected{% endif %}>Completed</option>
+                                    <option value="CANCELLED" {% if q.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center py-4 text-muted">No active representative queues at this moment.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Customer Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="list-group mb-4">
+            <a href="{% url 'dashboard' %}" class="list-group-item list-group-item-action active"><i class="fa-solid fa-gauge me-2"></i>Overview</a>
+            <a href="{% url 'customer_orders' %}" class="list-group-item list-group-item-action"><i class="fa-solid fa-box-open me-2"></i>My Orders</a>
+            <a href="{% url 'prescription_ocr' %}" class="list-group-item list-group-item-action"><i class="fa-solid fa-file-prescription me-2"></i>Prescription OCR</a>
+            <a href="{% url 'medicine_reminders' %}" class="list-group-item list-group-item-action"><i class="fa-solid fa-bell me-2"></i>Dosage Reminders</a>
+            <a href="{% url 'medicine_search' %}" class="list-group-item list-group-item-action"><i class="fa-solid fa-pills me-2"></i>Search Medicines</a>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <h2 class="fw-bold text-primary">Welcome, {{ user.get_full_name|default:user.username }}!</h2>
+        <p class="text-muted">Customer Dashboard & Order Tracking</p>
+        
+        <!-- Summary Cards -->
+        <div class="row mt-3 mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="card text-white bg-primary dashboard-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Orders</h5>
+                        <p class="card-text display-6 mb-0">{{ orders.count }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-white bg-success dashboard-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Prescriptions</h5>
+                        <p class="card-text display-6 mb-0">{{ prescriptions.count }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-white bg-info dashboard-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Dosage Reminders</h5>
+                        <p class="card-text display-6 mb-0">{{ user.reminders.count }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders & Real-time Live Status Tracking -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fa-solid fa-truck-fast me-2"></i>My Orders & Live Order Status</h5>
+                <a href="{% url 'customer_orders' %}" class="btn btn-sm btn-outline-light">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order #</th>
+                                <th>Pharmacy</th>
+                                <th>Items Purchased</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                                <th>Order Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td><strong class="text-primary">#{{ order.id }}</strong></td>
+                                <td>
+                                    <strong>{{ order.pharmacy.name }}</strong>
+                                    <br><small class="text-muted">{{ order.pharmacy.address }}</small>
+                                </td>
+                                <td>
+                                    <ul class="list-unstyled mb-0 small">
+                                        {% for item in order.items.all %}
+                                            <li><i class="fa-solid fa-check text-success me-1"></i>{{ item.medicine.name }} (x{{ item.quantity }})</li>
+                                        {% endfor %}
+                                    </ul>
+                                </td>
+                                <td class="fw-bold text-success">₹{{ order.total_amount }}</td>
+                                <td><small class="text-muted">{{ order.created_at|date:"M d, Y H:i" }}</small></td>
+                                <td>
+                                    <span class="badge {% if order.status == 'PENDING' %}bg-warning text-dark{% elif order.status == 'ACCEPTED' %}bg-info{% elif order.status == 'PREPARING' %}bg-primary{% elif order.status == 'READY' %}bg-secondary{% elif order.status == 'DELIVERED' %}bg-success{% else %}bg-danger{% endif %} fs-6">
+                                        <i class="fa-solid fa-circle-dot me-1"></i>{{ order.get_status_display }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fa-solid fa-box-open fa-3x mb-3"></i>
+                    <p class="mb-0">No orders placed yet. Search medicines to place your first order!</p>
+                    <a href="{% url 'medicine_search' %}" class="btn btn-primary btn-sm mt-3">Search Medicines</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

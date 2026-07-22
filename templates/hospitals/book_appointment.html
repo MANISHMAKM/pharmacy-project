@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Book Appointment - Dr. {{ doctor.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fa-solid fa-calendar-plus me-2"></i>Book Consultation</h4>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-info mb-4">
+                    <h5 class="alert-heading fw-bold mb-1">Dr. {{ doctor.name }}</h5>
+                    <p class="mb-0">{{ doctor.specialization }} | {{ doctor.department.hospital.name }}</p>
+                    <small class="fw-bold">Consultation Fee: ₹{{ doctor.consultation_fee }}</small>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Appointment Date</label>
+                        <input type="date" name="appointment_date" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Preferred Time</label>
+                        <input type="time" name="appointment_time" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Symptoms / Reason for Visit</label>
+                        <textarea name="symptoms" class="form-control" rows="3" placeholder="Describe symptoms or reason for visit..."></textarea>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'doctor_appointments' %}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-success px-4"><i class="fa-solid fa-check me-1"></i>Confirm Appointment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

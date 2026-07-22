@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="list-group">
+            <a href="#" class="list-group-item list-group-item-action active">System Overview</a>
+            <a href="/admin/" class="list-group-item list-group-item-action">Django Admin Panel</a>
+        </div>
+    </div>
+    <div class="col-md-9">
+        <h2>Welcome, Admin!</h2>
+        <p class="text-muted">System Administration Dashboard</p>
+        
+        <div class="row mt-4">
+            <div class="col-md-4 mb-3">
+                <div class="card text-white bg-dark dashboard-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Manage System</h5>
+                        <p class="card-text">Go to the Django Admin panel to manage users, roles, and settings.</p>
+                        <a href="/admin/" class="btn btn-light btn-sm">Go to Admin <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

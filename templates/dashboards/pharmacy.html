@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Pharmacy Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="list-group mb-4">
+            <a href="{% url 'dashboard' %}" class="list-group-item list-group-item-action active"><i class="fa-solid fa-gauge me-2"></i>Overview</a>
+            <a href="{% url 'pharmacy_orders' %}" class="list-group-item list-group-item-action"><i class="fa-solid fa-boxes-packing me-2"></i>Orders & Packing</a>
+            <a href="{% url 'add_medicine' %}" class="list-group-item list-group-item-action"><i class="fa-solid fa-plus-circle me-2"></i>Add Medicine</a>
+            <a href="{% url 'pharmacy_analytics' %}" class="list-group-item list-group-item-action"><i class="fa-solid fa-chart-line me-2"></i>Sales Analytics</a>
+            <a href="{% url 'medicine_search' %}" class="list-group-item list-group-item-action"><i class="fa-solid fa-pills me-2"></i>Medicine Inventory</a>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <h2 class="fw-bold text-primary">Welcome, {{ user.username }}!</h2>
+        <p class="text-muted">Pharmacy Management & Item Packing Dashboard</p>
+        
+        <!-- Summary Cards -->
+        <div class="row mt-3 mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="card text-white bg-info dashboard-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Incoming Orders</h5>
+                        <p class="card-text display-6 mb-0">{{ orders.count }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-white bg-warning text-dark dashboard-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Items to Pack</h5>
+                        <p class="card-text display-6 mb-0">{{ orders.count }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-white bg-primary dashboard-card">
+                    <div class="card-body">
+                        <h5 class="card-title">Total Inventory</h5>
+                        <p class="card-text display-6 mb-0">{{ medicines.count }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Incoming Orders & Medicine Packing Table -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fa-solid fa-boxes-packing me-2"></i>Customer Orders & Items to Pack</h5>
+                <a href="{% url 'pharmacy_orders' %}" class="btn btn-sm btn-outline-light">Manage All Orders</a>
+            </div>
+            <div class="card-body p-0">
+                {% if orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Medicines to Pack 📦</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td><strong class="text-primary">#{{ order.id }}</strong></td>
+                                <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
+                                <td>
+                                    <ul class="list-unstyled mb-0 small">
+                                        {% for item in order.items.all %}
+                                            <li class="fw-bold"><i class="fa-solid fa-check text-success me-1"></i>{{ item.medicine.name }} (x{{ item.quantity }})</li>
+                                        {% endfor %}
+                                    </ul>
+                                </td>
+                                <td class="fw-bold text-success">₹{{ order.total_amount }}</td>
+                                <td>
+                                    <span class="badge {% if order.status == 'PENDING' %}bg-warning text-dark{% elif order.status == 'ACCEPTED' %}bg-info{% elif order.status == 'PREPARING' %}bg-primary{% elif order.status == 'READY' %}bg-secondary{% elif order.status == 'DELIVERED' %}bg-success{% else %}bg-danger{% endif %} fs-6">
+                                        {% if order.status == 'PREPARING' %}Packing Item{% elif order.status == 'READY' %}Packed & Ready{% else %}{{ order.get_status_display }}{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <form method="post" action="{% url 'update_order_status' order.id %}" class="d-flex gap-1">
+                                        {% csrf_token %}
+                                        <select name="status" class="form-select form-select-sm">
+                                            <option value="ACCEPTED" {% if order.status == 'ACCEPTED' %}selected{% endif %}>Accept</option>
+                                            <option value="PREPARING" {% if order.status == 'PREPARING' %}selected{% endif %}>Pack Item (Preparing)</option>
+                                            <option value="READY" {% if order.status == 'READY' %}selected{% endif %}>Packed & Ready</option>
+                                            <option value="DELIVERED" {% if order.status == 'DELIVERED' %}selected{% endif %}>Delivered</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fa-solid fa-box-open fa-3x mb-3"></i>
+                    <p class="mb-0">No customer orders received yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

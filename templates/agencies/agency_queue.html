@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Doctor Queue - Agency Reps{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold text-primary mb-4"><i class="fa-solid fa-hospital-user me-2"></i>Medical Representative Queue Management</h2>
+
+    <div class="row">
+        <!-- Join Queue Section -->
+        <div class="col-md-7">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fa-solid fa-stethoscope me-2"></i>Available Doctors for Visits</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Doctor</th>
+                                <th>Specialization</th>
+                                <th>Hospital</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in doctors %}
+                            <tr>
+                                <td><strong>Dr. {{ doc.name }}</strong></td>
+                                <td>{{ doc.specialization }}</td>
+                                <td>{{ doc.department.hospital.name }}</td>
+                                <td>
+                                    <a href="{% url 'join_doctor_queue' doc.id %}" class="btn btn-sm btn-success"><i class="fa-solid fa-user-plus me-1"></i>Join Queue</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted">No doctors available.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Queue Status -->
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fa-solid fa-clock-rotate-left me-2"></i>My Active Queue Status</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for q in my_queues %}
+                        <li class="list-group-item p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong>Dr. {{ q.doctor.name }}</strong>
+                                <span class="badge {% if q.status == 'WAITING' %}bg-warning text-dark{% elif q.status == 'IN_MEETING' %}bg-primary{% elif q.status == 'COMPLETED' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ q.get_status_display }}
+                                </span>
+                            </div>
+                            <small class="text-muted d-block">{{ q.hospital.name }}</small>
+                            <small class="fw-bold text-primary">Queue Token: #{{ q.queue_number }}</small>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-center text-muted py-4">You haven't joined any queues yet.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

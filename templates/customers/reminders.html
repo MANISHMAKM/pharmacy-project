@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Medicine Dosage Reminders{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold text-primary mb-4"><i class="fa-solid fa-bell me-2"></i>Patient Medicine Reminder System</h2>
+
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fa-solid fa-plus-circle me-2"></i>Add Dosage Reminder</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Medicine Name</label>
+                            <input type="text" name="medicine_name" class="form-control" required placeholder="e.g. Metformin 500mg">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Dosage</label>
+                            <input type="text" name="dosage" class="form-control" required placeholder="e.g. 1 Tablet after breakfast">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Reminder Time</label>
+                            <input type="time" name="reminder_time" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Frequency</label>
+                            <select name="frequency" class="form-select">
+                                <option value="Daily">Daily</option>
+                                <option value="Twice Daily">Twice Daily</option>
+                                <option value="Weekly">Weekly</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100"><i class="fa-solid fa-clock me-1"></i>Set Reminder</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fa-solid fa-list-check me-2"></i>Active Reminders</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for r in reminders %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center p-3">
+                            <div>
+                                <strong>{{ r.medicine_name }}</strong> ({{ r.dosage }})
+                                <br><small class="text-muted"><i class="fa-solid fa-rotate me-1"></i>{{ r.frequency }}</small>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="badge bg-warning text-dark fs-6"><i class="fa-solid fa-clock me-1"></i>{{ r.reminder_time }}</span>
+                                <a href="{% url 'delete_reminder' r.id %}" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></a>
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-center text-muted py-4">No active reminders configured.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

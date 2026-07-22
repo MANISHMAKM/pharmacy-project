@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold text-primary mb-4"><i class="fa-solid fa-box-open me-2"></i>My Orders</h2>
+
+    {% if orders %}
+        {% for order in orders %}
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center p-3">
+                <div>
+                    <strong class="fs-5">Order #{{ order.id }}</strong>
+                    <span class="text-muted ms-2">| {{ order.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <div>
+                    <span class="badge {% if order.status == 'PENDING' %}bg-warning text-dark{% elif order.status == 'DELIVERED' %}bg-success{% else %}bg-info{% endif %} fs-6">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Pharmacy:</strong> {{ order.pharmacy.name }}</p>
+                <p class="mb-3"><strong>Delivery Address:</strong> {{ order.shipping_address }}</p>
+                
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Medicine</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                        <tr>
+                            <td>{{ item.medicine.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>₹{{ item.price }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="text-end fw-bold fs-5 text-success">
+                    Total: ₹{{ order.total_amount }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="text-center py-5 bg-white rounded shadow-sm">
+        <i class="fa-solid fa-box-open fa-3x text-muted mb-3"></i>
+        <h4>No orders found</h4>
+        <p class="text-muted">You haven't placed any medicine orders yet.</p>
+        <a href="{% url 'medicine_search' %}" class="btn btn-primary mt-2">Search Medicines</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Prescription OCR Scanner{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold text-primary mb-4"><i class="fa-solid fa-file-prescription me-2"></i>Prescription OCR Scanner</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fa-solid fa-upload me-2"></i>Upload Prescription Image/PDF</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Select File</label>
+                            <input type="file" name="prescription_file" class="form-control form-control-lg" required accept="image/*,.pdf">
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg w-100"><i class="fa-solid fa-expand me-2"></i>Scan & Extract Medicines</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0"><i class="fa-solid fa-robot me-2"></i>OCR Extracted Suggested Medicines</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if extracted_medicines %}
+                    <ul class="list-group list-group-flush">
+                        {% for med in extracted_medicines %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center p-3">
+                            <div>
+                                <strong>{{ med.name }}</strong>
+                                <br><small class="text-muted">Pharmacy: {{ med.pharmacy.name }}</small>
+                            </div>
+                            <div>
+                                <span class="fw-bold text-success me-2">₹{{ med.price }}</span>
+                                <a href="{% url 'add_to_cart' med.id %}" class="btn btn-sm btn-primary"><i class="fa-solid fa-cart-plus me-1"></i>Add to Cart</a>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-qrcode fa-3x mb-3 text-secondary"></i>
+                        <p class="mb-0">Upload a prescription file on the left to extract matching medicine items.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

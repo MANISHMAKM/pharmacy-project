@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Manage Orders & Packing - Pharmacy{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold text-primary mb-4"><i class="fa-solid fa-boxes-packing me-2"></i>Incoming Orders & Medicine Packing - {{ pharmacy.name }}</h2>
+
+    {% if orders %}
+        <div class="table-responsive bg-white rounded shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Medicines to Pack 📦</th>
+                        <th>Delivery Address</th>
+                        <th>Total</th>
+                        <th>Date</th>
+                        <th>Packing & Order Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td><strong class="text-primary">#{{ order.id }}</strong></td>
+                        <td>{{ order.customer.get_full_name|default:order.customer.username }}</td>
+                        <td>
+                            <div class="bg-light p-2 rounded border">
+                                <ul class="list-unstyled mb-0 small">
+                                    {% for item in order.items.all %}
+                                        <li class="fw-bold text-dark"><i class="fa-solid fa-box text-primary me-1"></i>{{ item.medicine.name }} <span class="badge bg-secondary">x{{ item.quantity }}</span></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </td>
+                        <td><small>{{ order.shipping_address }}</small></td>
+                        <td class="fw-bold text-success">₹{{ order.total_amount }}</td>
+                        <td><small class="text-muted">{{ order.created_at|date:"M d, H:i" }}</small></td>
+                        <td>
+                            <span class="badge {% if order.status == 'PENDING' %}bg-warning text-dark{% elif order.status == 'ACCEPTED' %}bg-info{% elif order.status == 'PREPARING' %}bg-primary{% elif order.status == 'READY' %}bg-secondary{% elif order.status == 'DELIVERED' %}bg-success{% else %}bg-danger{% endif %} fs-6">
+                                {% if order.status == 'PREPARING' %}<i class="fa-solid fa-box-open me-1"></i>Packing Item{% elif order.status == 'READY' %}<i class="fa-solid fa-check-double me-1"></i>Packed & Ready{% else %}{{ order.get_status_display }}{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'update_order_status' order.id %}" class="d-flex flex-column gap-1">
+                                {% csrf_token %}
+                                <select name="status" class="form-select form-select-sm">
+                                    <option value="PENDING" {% if order.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                                    <option value="ACCEPTED" {% if order.status == 'ACCEPTED' %}selected{% endif %}>Accepted</option>
+                                    <option value="PREPARING" {% if order.status == 'PREPARING' %}selected{% endif %}>Packing Item (Preparing)</option>
+                                    <option value="READY" {% if order.status == 'READY' %}selected{% endif %}>Packed & Ready</option>
+                                    <option value="DELIVERED" {% if order.status == 'DELIVERED' %}selected{% endif %}>Delivered</option>
+                                    <option value="CANCELLED" {% if order.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary mt-1"><i class="fa-solid fa-sync me-1"></i>Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+    <div class="text-center py-5 bg-white rounded shadow-sm">
+        <i class="fa-solid fa-inbox fa-3x text-muted mb-3"></i>
+        <h4>No incoming orders</h4>
+        <p class="text-muted">You have no customer orders to pack yet.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Pharmacy Sales Analytics{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h2 class="fw-bold text-primary mb-4"><i class="fa-solid fa-chart-line me-2"></i>Sales & Revenue Analytics - {{ pharmacy.name }}</h2>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="card-title">Total Revenue</h5>
+                    <p class="display-5 fw-bold mb-0">₹{{ total_revenue }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="card-title">Total Orders</h5>
+                    <p class="display-5 fw-bold mb-0">{{ total_orders_count }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="card-title">Delivered Orders</h5>
+                    <p class="display-5 fw-bold mb-0">{{ completed_orders }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Section -->
+    <div class="card shadow-sm border-0 p-4">
+        <h4 class="fw-bold mb-3"><i class="fa-solid fa-chart-bar text-primary me-2"></i>Most Popular Medicines (Quantity Sold)</h4>
+        <div style="height: 300px;">
+            <canvas id="salesChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    const salesChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ chart_labels|safe }},
+            datasets: [{
+                label: 'Units Sold',
+                data: {{ chart_data|safe }},
+                backgroundColor: ['#0d6efd', '#198754', '#0dcaf0', '#ffc107', '#dc3545'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+</script>
+{% endblock %}
